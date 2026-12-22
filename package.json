@@ -2,13 +2,13 @@
   "name": "pi-x",
   "version": "0.1.0",
   "license": "MIT",
-  "description": "Independent extensions for Pi: jobs, subagents, model roles and context limits",
+  "description": "Independent extensions for Pi: jobs, subagents, models, context, plans and questions",
   "private": true,
   "type": "module",
   "engines": { "node": ">=24" },
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "test:portable": "node --test tests/context*.test.mjs tests/model-roles*.test.mjs",
+    "test:portable": "node --test tests/context*.test.mjs tests/model-roles*.test.mjs tests/todo.test.mjs tests/question.test.mjs",
     "test:slow": "node --test --test-concurrency=1 tests/flow-*.test.mjs"
   },
   "peerDependencies": {

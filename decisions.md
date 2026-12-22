@@ -11,3 +11,9 @@
 - **Decision:** Keep Pi's model picker and effort controls. Separate editing an ordered list, selecting it once and following it across inputs. Use only local availability observations and models in scope.
 - **Why:** Sharing a role file should not silently switch someone's active model. Editing a list must not initiate a test request or require credentials for a specific service.
 - **Cost:** Other sessions see updates at safe boundaries, not by background polling. A model becoming unavailable during inference is not a reason to resend a prompt.
+
+## 2026-12-23: use native dialogs and session storage
+
+- **Decision:** Keep the whole plan in successful tool results on the current branch. Use Pi’s select and input dialogs for single questions and group review.
+- **Why:** The todo example tracks individual actions, not a dependency-aware plan. The question examples draw their own controls. A single tool can collect answers with native controls and never return partial choices on cancellation.
+- **Cost:** Plans follow session history. Question prompts require an interactive terminal. There is no remote reply service or automatic choice.

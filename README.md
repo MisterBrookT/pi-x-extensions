@@ -12,6 +12,14 @@ Run `/model-roles reviewer` to order models in scope and set effort. Save, then 
 
 Run `/context` to see what takes up space. Add an optional [context cap](context/README.md) to lower the active window and let Pi compact sooner. Without a cap file, reporting leaves the window alone.
 
+## Track a plan or ask for a decision
+
+```sh
+./node_modules/.bin/pi -e ./todo/index.ts -e ./question/index.ts
+```
+
+Ask Pi to track a task with `update_plan`. Use [`/todo`](todo/README.md) to see the steps on the active branch. The [question tool](question/README.md) uses Pi’s terminal dialogs. You can type your own answer, edit a group of answers before submitting, or cancel without sending a partial reply.
+
 ## Run a job
 
 From this checkout, with Node.js 24 and npm:
@@ -35,6 +43,6 @@ SUBAGENT_ALLOWED_AGENTS=reviewer ./node_modules/.bin/pi -e ./subagents/index.ts
 
 The [wrapper](subagents/README.md) supplies no default agents. It limits the tool interface, not operating system access. Jobs and agents can run commands with your permissions. Use a trusted checkout and avoid putting secrets in command arguments or output.
 
-Run `npm run test:portable` for role and context checks. `npm run test:slow` exercises them in isolated Pi sessions with a local fake provider. `npm test` includes all extension tests. Tested with Pi 1.10.0 on macOS. The memory guard uses `ps` and a POSIX shell.
+Run `npm run test:portable` for role, context, plan and question checks. `npm run test:slow` exercises these extensions in isolated Pi sessions with scripted dialogs and local model fixtures. `npm test` includes all extension tests. Tested with Pi 1.10.0 on macOS. The memory guard uses `ps` and a POSIX shell.
 
 [MIT license](LICENSE) for pi-x. Dependencies retain their [own licenses](THIRD_PARTY_NOTICES.md).

@@ -1,10 +1,38 @@
 # Third-party notices
 
-The [pi-x license](LICENSE) covers the project’s own code and documentation. The extensions use the following packages, installed separately by npm. Their original terms apply. No dependency source or binary is bundled in this repository.
+The [pi-x license](LICENSE) covers the project’s own code and documentation. The formatter below is an excerpt under its original license. npm dependencies are installed separately.
+
+## Phi plan formatter
+
+[`todo/format.ts`](todo/format.ts) uses the step type and formatter from [Phi’s plan-state.ts](https://github.com/MisterBrookT/phi/blob/32b31974081423519b0dce8fc6f82b5eaa626dd0/plugins/core/plan-state.ts#L5-L17). Other types, screen helpers and legacy migration code are omitted. [Original license](https://github.com/MisterBrookT/phi/blob/32b31974081423519b0dce8fc6f82b5eaa626dd0/LICENSE):
+
+```text
+MIT License
+
+Copyright (c) 2026 Brook Tang
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
 
 ## Pi 1.10.0
 
-[Pi](https://github.com/earendil-works/pi/tree/23b38e60d3506a7fefc2b31db65e680f4d7a8350) supplies the extension API and the AI tool interfaces through `@earendil-works/pi-coding-agent` and `@earendil-works/pi-ai`.
+[Pi](https://github.com/earendil-works/pi/tree/23b38e60d3506a7fefc2b31db65e680f4d7a8350) supplies the extension API and the AI tool interfaces through `@earendil-works/pi-coding-agent` and `@earendil-works/pi-ai`. The plan and question extensions follow the [todo, question and questionnaire examples](https://github.com/earendil-works/pi/tree/23b38e60d3506a7fefc2b31db65e680f4d7a8350/packages/coding-agent/examples/extensions) under the same MIT terms.
 
 ```text
 MIT License
@@ -80,7 +108,7 @@ THIS SOFTWARE.
 
 ## TypeBox 1.3.27
 
-[TypeBox](https://github.com/sinclairzx81/typebox) defines the job tool’s input schema.
+[TypeBox](https://github.com/sinclairzx81/typebox) defines the job, plan and question input schemas.
 
 ```text
 TypeBox
