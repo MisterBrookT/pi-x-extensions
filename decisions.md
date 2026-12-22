@@ -1,0 +1,13 @@
+# Decisions
+
+## 2026-12-23: let Pi own model changes and compaction
+
+- **Decision:** Use Pi's model and thinking setters, session events and native compaction. Apply a cap to a copy of the current physical model, not the shared catalog.
+- **Why:** A per-model static override is already available in Pi. A session-wide default and exceptions should not edit a user's native configuration. The same window must drive reporting and actual threshold checks.
+- **Cost:** Selecting a copy records a model change. Registry refreshes and same-ID changes can require another input to reapply the cap. Virtual routing needs support from the physical model provider or host.
+
+## 2026-12-23: follow roles only by request
+
+- **Decision:** Keep Pi's model picker and effort controls. Separate editing an ordered list, selecting it once and following it across inputs. Use only local availability observations and models in scope.
+- **Why:** Sharing a role file should not silently switch someone's active model. Editing a list must not initiate a test request or require credentials for a specific service.
+- **Cost:** Other sessions see updates at safe boundaries, not by background polling. A model becoming unavailable during inference is not a reason to resend a prompt.

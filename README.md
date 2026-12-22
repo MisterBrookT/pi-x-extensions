@@ -1,6 +1,16 @@
 # pi-x
 
-Two extensions for [Pi](https://github.com/earendil-works/pi): run a shell command in the background with `job`, or delegate work to named agents with `subagent`. Load either one on its own.
+Independent [Pi](https://github.com/earendil-works/pi) extensions. Load only the ones you want with `-e`. Each example assumes you are in this checkout and have run `npm ci --ignore-scripts` with Node.js 24.
+
+## Choose models by role
+
+```sh
+./node_modules/.bin/pi -e ./model-roles/index.ts -e ./context/index.ts
+```
+
+Run `/model-roles reviewer` to order models in scope and set effort. Save, then use `/use-model-role reviewer` once or `/follow-model-role reviewer` to follow changes. A role does not register a subagent. See [role settings](model-roles/README.md) for fallback and manual overrides.
+
+Run `/context` to see what takes up space. Add an optional [context cap](context/README.md) to lower the active window and let Pi compact sooner. Without a cap file, reporting leaves the window alone.
 
 ## Run a job
 
@@ -25,6 +35,6 @@ SUBAGENT_ALLOWED_AGENTS=reviewer ./node_modules/.bin/pi -e ./subagents/index.ts
 
 The [wrapper](subagents/README.md) supplies no default agents. It limits the tool interface, not operating system access. Jobs and agents can run commands with your permissions. Use a trusted checkout and avoid putting secrets in command arguments or output.
 
-Run `npm test` to check both extensions. Tested with Pi 1.10.0 on macOS. The memory guard uses `ps` and a POSIX shell.
+Run `npm run test:portable` for role and context checks. `npm run test:slow` exercises them in isolated Pi sessions with a local fake provider. `npm test` includes all extension tests. Tested with Pi 1.10.0 on macOS. The memory guard uses `ps` and a POSIX shell.
 
 [MIT license](LICENSE) for pi-x. Dependencies retain their [own licenses](THIRD_PARTY_NOTICES.md).
