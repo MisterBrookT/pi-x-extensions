@@ -1,5 +1,11 @@
 # Decisions
 
+## 2026-12-23: bind the required test to the repository, not the name
+
+- **Decision:** Require an up-to-date pull request and the GitHub Actions `test` check on main. Use native auto-merge when requested. Run CI only for this public repository ID.
+- **Why:** A rename should keep running the test. A different repository at the former name must not inherit the check by matching that name.
+- **Cost:** A fork or new repository needs its own CI configuration. After a rename, verify the required job actually ran rather than relying on a skipped result.
+
 ## 2026-12-23: let Pi own model changes and compaction
 
 - **Decision:** Use Pi's model and thinking setters, session events and native compaction. Apply a cap to a copy of the current physical model, not the shared catalog.
