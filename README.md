@@ -45,6 +45,6 @@ SUBAGENT_ALLOWED_AGENTS=reviewer ./node_modules/.bin/pi -e ./subagents/index.ts
 
 The [wrapper](subagents/README.md) supplies no default agents. It limits the tool interface, not operating system access. Jobs and agents can run commands with your permissions. Use a trusted checkout and avoid putting secrets in command arguments or output.
 
-Run `npm run test:portable` for role, context, plan and question checks. `npm run test:slow` exercises these extensions in isolated Pi sessions with scripted dialogs and local model fixtures. `npm test` includes all extension tests. Tested with Pi 1.10.0 on macOS. The memory guard uses `ps` and a POSIX shell.
+Run `npm run test:portable` for role, context, plan and question checks. `npm run test:slow` exercises these extensions in isolated Pi sessions with scripted dialogs and local model fixtures. `npm test` includes all extension tests. The checkout installs Pi 1.11.0. Pi 1.10.0 remains supported. The memory guard uses `ps` and a POSIX shell.
 
 [MIT license](LICENSE) for pi-x. Dependencies retain their [own licenses](THIRD_PARTY_NOTICES.md).
