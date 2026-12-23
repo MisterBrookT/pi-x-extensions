@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   test:
-    if: github.event.repository.visibility == 'public' && github.event.repository.private == false && github.repository == 'MisterBrookT/pi-x-extensions'
+    if: github.event.repository.visibility == 'public' && github.event.repository.private == false && github.repository_id == '1507311984'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

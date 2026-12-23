@@ -1,6 +1,6 @@
 # Third-party notices
 
-The [pi-x license](LICENSE) covers the project’s own code and documentation. The formatter below is an excerpt under its original license. npm dependencies are installed separately.
+The [pi-x license](LICENSE) covers the project’s own code and documentation. The plan formatter and computer backend include adapted source under the original licenses listed below. npm dependencies are installed separately.
 
 ## Phi plan formatter
 
