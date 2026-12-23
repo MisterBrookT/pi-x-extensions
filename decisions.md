@@ -17,3 +17,9 @@
 - **Decision:** Keep the whole plan in successful tool results on the current branch. Use Pi’s select and input dialogs for single questions and group review.
 - **Why:** The todo example tracks individual actions, not a dependency-aware plan. The question examples draw their own controls. A single tool can collect answers with native controls and never return partial choices on cancellation.
 - **Cost:** Plans follow session history. Question prompts require an interactive terminal. There is no remote reply service or automatic choice.
+
+## 2026-12-23: load each extension by path
+
+- **Decision:** Keep an inventory of entrypoints separate from Pi's startup list. Load extensions with `-e`. Use Pi's native provider factories for subscription aliases.
+- **Why:** Loading a renderer should not grant a desktop tool, index conversations, start a workflow or require a subagent allowlist. Credentials and agent definitions belong to the selected profile.
+- **Cost:** A host must choose its own modules, supply services and explicitly enable account routing. Pi SDK upgrades require checking the provider paths and running the combined loader test.

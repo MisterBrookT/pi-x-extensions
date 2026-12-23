@@ -1,0 +1,48 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": [
+      "ES2023"
+    ],
+    "types": [
+      "node"
+    ],
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true
+  },
+  "files": [
+    "./job/index.ts",
+    "./context/index.ts",
+    "./plugins/fast-mode/index.ts",
+    "./plugins/footer/index.ts",
+    "./plugins/mermaid/index.ts",
+    "./question/index.ts",
+    "./plugins/editor/index.ts",
+    "./model-roles/index.ts",
+    "./plugins/terminal-support/index.ts",
+    "./todo/index.ts",
+    "./subagents/index.ts",
+    "./plugins/web/index.ts",
+    "./plugins/resume/index.ts",
+    "./plugins/state/index.ts",
+    "./plugins/chat/index.ts",
+    "./plugins/phi-anthropic/index.ts",
+    "./plugins/phi-codex/index.ts",
+    "./plugins/account/index.ts",
+    "./plugins/computer/index.ts",
+    "./plugins/foryou/index.ts",
+    "./plugins/image-gen/index.ts",
+    "./plugins/btw/index.ts",
+    "./plugins/history/index.ts",
+    "./plugins/health/index.ts",
+    "./plugins/agents/index.ts",
+    "./plugins/session/index.ts",
+    "./plugins/computer/bridge.ts"
+  ]
+}

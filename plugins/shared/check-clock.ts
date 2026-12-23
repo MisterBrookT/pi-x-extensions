@@ -1,0 +1,132 @@
+// One schedule for sources attached to this clock.
+import { guard } from "./host-services.ts";
+import { injection } from "./injection.ts";
+import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { talkVia } from "./talk-send.ts";
+import { clock as hhmm, WAIT_CHECKS } from "./tracker.ts";
+import { Type } from "typebox";
+
+export type Source = { open(): number; cover(now: number): string[] };
+/** The session's schedule: checks fired so far, and the next one (undefined: nothing open). */
+export type Schedule = { n: number; next?: number; manual?: boolean; emptySince?: number };
+/** A /reload drops and re-adds every source within seconds; only a longer empty spell resets the schedule. */
+const RESET_AFTER_MS = 60_000;
+const M = 60_000;
+/** Minutes after check number n (0-based); the last value repeats. */
+const gap = WAIT_CHECKS[0] * M;
+const MOVE = "`check minutes=N` moves it.";
+type Timers = Pick<typeof globalThis, "setTimeout" | "clearTimeout">;
+type StatusUi = { setStatus(key: string, text?: string): void };
+/** The status key the clock owns; the status row shows this one time ("check 21:44") instead of each plugin's own. */
+export const CHECK_STATUS = "phi-check-time";
+/** @public (tests) */
+export const checkStatus = (next?: number) => next === undefined ? undefined : `check ${hhmm(next)}`;
+
+const CHECK_YOURSELF = `Check each one as its lead would. Open its log or session, not only its result, and judge:
+- Direction: is it doing what was asked, and is that still needed?
+- Approach: is the way it works sensible and efficient? Watch for slow steps repeated, broad runs where a focused one would do, waiting instead of working, going in circles.
+- Progress: is it closer to done than at the last check?
+If something is off, steer it with the specific fix, or stop it. If not, leave it alone.`;
+
+export function createCheckClock(o: { send: (text: string, n: number) => void; timers?: Timers; now?: () => number; changed?: (next?: number) => void; schedule?: Schedule; automatic?: () => boolean }) {
+	const timers = o.timers ?? globalThis, now = o.now ?? Date.now;
+	const sources = new Map<string, Source>();
+	let s: Schedule = o.schedule ?? { n: 0 };
+	let timer: ReturnType<typeof setTimeout> | undefined, held = false, closed = false, last: number | undefined = -1;
+	let ui: StatusUi | undefined;
+	const paint = (n?: number) => guard(() => ui?.setStatus(CHECK_STATUS, checkStatus(n)));
+	const open = () => { let n = 0; for (const x of sources.values()) n += x.open(); return n; };
+	/** Nothing open: the schedule resets. The first open wait starts it (30 min). */
+	const next = () => {
+		const t = now();
+		if (!open()) { s.emptySince ??= t; return undefined; }
+		if (s.emptySince !== undefined && t - s.emptySince >= RESET_AFTER_MS) { s.n = 0; s.next = undefined; s.manual = false; }
+		s.emptySince = undefined;
+		if (s.n === 0 && s.next === undefined) s.next = t + gap;
+		return s.next;
+	};
+	const arm = () => {
+		timers.clearTimeout(timer); timer = undefined;
+		const n = closed || (!s.manual && o.automatic?.() === false) ? undefined : next();
+		if (n !== last) { last = n; paint(n); o.changed?.(n); }
+		if (n === undefined || held || (!s.manual && o.automatic?.() === false)) return;
+		timer = timers.setTimeout(() => guard(() => { timer = undefined; fire(); }), Math.max(0, n - now()));
+		(timer as { unref?: () => void } | undefined)?.unref?.();  // a pending check never keeps the process alive
+	};
+	const fire = () => {
+		if (closed || (!s.manual && o.automatic?.() === false)) return;
+		const t = now(), due = next();
+		if (due === undefined || due > t) return arm();
+		const lines = [...sources.values()].flatMap(x => x.cover(t));
+		s.manual = false;
+		s.n++; s.next = s.n < WAIT_CHECKS.length ? due + gap : undefined;
+		const after = s.next;
+		if (lines.length) o.send(`Check (${lines.length} open wait${lines.length === 1 ? "" : "s"}):\n${lines.map(l => `- ${l}`).join("\n")}\n${CHECK_YOURSELF}\n${after === undefined ? "No more automatic checks. The lead decides whether to follow up; nothing is stopped or blocked." : `Next check ${hhmm(after)}.`}\n${MOVE}`, lines.length);
+		arm();
+	};
+	return {
+		/** Add or replace a source (a /reload re-registers it), then re-arm. */
+		source(name: string, s: Source) { sources.set(name, s); arm(); },
+		drop(name: string) { sources.delete(name); arm(); },
+		/** Call after any wait changes: the timer moves to the new earliest check. */
+		arm,
+		next: () => closed || (!s.manual && o.automatic?.() === false) ? undefined : next(),
+		/** Where the next check time shows (a session's ctx.ui; each plugin passes it at session_start, the latest wins). */
+		show(u: StatusUi) { ui = u; paint(closed || (!s.manual && o.automatic?.() === false) ? undefined : next()); },
+		/** Use this session's schedule (kept across /reload by session id; a new session starts fresh). */
+		session(id: string) { const all = ((globalThis as unknown as Record<symbol, Map<string, Schedule> | undefined>)[SCHEDULES] ??= new Map()); let x = all.get(id); if (!x || !open()) all.set(id, x = { n: 0 }); if (x !== s) { s = x; arm(); } },  // nothing open at start: a fresh schedule
+		/** The agent picked the next check, for all open waits; it can also rearm a spent schedule for one wake. False when nothing is open. */
+		progress() { s.n = 0; if (!s.manual) s.next = now() + gap; s.emptySince = undefined; arm(); },
+		pick(minutes: number) { if (!open()) return false; s.manual = true; s.next = now() + minutes * M; arm(); return true; },
+		/** While the session works, due checks wait (a reply during the turn may close them); release fires what is due. */
+		hold(on: boolean) { held = on; if (on) { timers.clearTimeout(timer); timer = undefined; } else fire(); },
+		close() { closed = true; timers.clearTimeout(timer); timer = undefined; sources.clear(); last = -1; },
+		open() { closed = false; arm(); },
+	};
+}
+/** Schedules by session id: a /reload makes a new clock instance, and the schedule carries over. */
+const SCHEDULES = Symbol.for("phi.check-schedules");
+export type CheckClock = ReturnType<typeof createCheckClock>;
+
+/** The session's one clock, shared by the plugins of one Pi process (keyed by its event bus). */
+const KEY = Symbol.for("phi.check-clock");
+
+export function sharedClock(pi: ExtensionAPI, o: { timers?: Timers; now?: () => number } = {}): CheckClock {
+	const g = globalThis as unknown as Record<symbol, WeakMap<object, CheckClock> | undefined>;
+	const all = g[KEY] ??= new WeakMap();
+	const key = (pi.events ?? pi) as object;
+	let c = all.get(key);
+	if (!c) {
+		const inject = injection(pi, "phi-check", talkVia(pi));
+		c = createCheckClock({ ...o, automatic: () => process.env.PHI_CHECK_AUTO === "1", send: (text, n) => inject({ kind: "check", summary: `${n} open wait${n === 1 ? "" : "s"}`, text }, { triggerTurn: true, deliverAs: "followUp" }),
+			changed: () => guard(() => pi.events?.emit?.(CHECK_CHANGED, {}), pi) });
+		all.set(key, c);
+	}
+	return c;
+}
+/** Emitted when the shared next check moves (status rows repaint). */
+export const CHECK_CHANGED = "phi:check-changed";
+
+const REGISTERED = Symbol.for("phi.check-tool-registrations");
+const CHECK_TOOL_QUERY = "phi:check-tool:query";
+/** Register once per extension API, even when another plugin wires the same clock. */
+export function registerCheckTool(pi: ExtensionAPI, checks: CheckClock, now: () => number = Date.now): void {
+	const global = globalThis as unknown as Record<symbol, WeakSet<object> | undefined>;
+	const registered = global[REGISTERED] ??= new WeakSet();
+	if (registered.has(pi)) return;
+	const existing = { registered: false };
+	pi.events?.emit?.(CHECK_TOOL_QUERY, existing);
+	if (existing.registered) return;
+	pi.registerTool({
+		name: "check",
+		label: "Check",
+		description: "Schedule a follow-up for work tracked by this session. Automatic checks are off unless PHI_CHECK_AUTO=1 is set.",
+		parameters: Type.Object({ minutes: Type.Number({ minimum: 1, description: "Minutes until the next check." }) }),
+		async execute(_id, params) {
+			if (!checks.pick(params.minutes)) throw new Error("Nothing open to check on.");
+			return { content: [{ type: "text" as const, text: `Next check at ${hhmm(now() + params.minutes * M)}, for everything open.` }], details: {} };
+		},
+	});
+	registered.add(pi);
+	pi.events?.on?.(CHECK_TOOL_QUERY, query => { (query as typeof existing).registered = true; });
+}

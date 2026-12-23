@@ -2,6 +2,8 @@
 
 Independent [Pi](https://github.com/earendil-works/pi) extensions. Load only the ones you want with `-e`. Each example assumes you are in this checkout and have run `npm ci --ignore-scripts` with Node.js 24.
 
+See the [extension guide](extensions.md) for all 26 entrypoints, local data, external services and opt-in settings. This is a source checkout, not a global startup bundle.
+
 ## Choose models by role
 
 ```sh
