@@ -1,5 +1,11 @@
 # Decisions
 
+## 2026-12-23: test the next Pi version before switching hosts
+
+- **Decision:** Accept the two tested Pi versions, 1.10.0 and 1.11.0, and lock the standalone checkout to 1.11.0.
+- **Why:** A host can test the extensions before upgrading without changing its own Pi installation. The previous host version remains usable for rollback.
+- **Cost:** Each new Pi version needs a compatibility check. A successful standalone test does not verify a host's private integrations.
+
 ## 2026-12-23: bind the required test to the repository, not the name
 
 - **Decision:** Require an up-to-date pull request and the GitHub Actions `test` check on main. Use native auto-merge when requested. Run CI only for this public repository ID.

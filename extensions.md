@@ -1,6 +1,6 @@
 # Choose extensions
 
-This is a source checkout for Pi 1.10.0, not an npm release or a replacement for a running Phi host. With Node 24, run `npm ci --ignore-scripts` in the checkout. Pass one `-e` per extension:
+This is a source checkout for Pi 1.10.0 or 1.11.0, not an npm release or a replacement for a running Phi host. The lockfile selects Pi 1.11.0. Keep the Pi SDK packages on the same version. With Node 24, run `npm ci --ignore-scripts` in the checkout. Pass one `-e` per extension:
 
 ```sh
 ./node_modules/.bin/pi -e ./plugins/mermaid/index.ts -e ./plugins/footer/index.ts
